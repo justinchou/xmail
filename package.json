@@ -1,0 +1,13 @@
+{
+  "name": "xmail",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "admin-frontend"
+  ],
+  "scripts": {
+    "start:backend": "yarn workspace backend start",
+    "start:admin": "yarn workspace admin-frontend start"
+  }
+}

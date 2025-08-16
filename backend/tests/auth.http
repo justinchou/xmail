@@ -2,7 +2,7 @@
 
 ### Register a User: First, you create a user account.
 
-POST {{@HOST}}/auth/register
+POST {{HOST}}/auth/register
 Content-Type: application/json
 
 {
@@ -13,7 +13,7 @@ Content-Type: application/json
 ### Log In to Get a Token: Next, you log in with your new credentials to get a JSON Web Token (JWT). This token is required for all admin actions.
 ### The response will contain a token. You must copy it for the next step.
 
-POST {{@HOST}}/auth/login
+POST {{HOST}}/auth/login
 Content-Type: application/json
 
 {
@@ -23,9 +23,11 @@ Content-Type: application/json
 
 ### Create a Site: Using the token from the login step, you can now create a new site. This will give you the apiKey for your frontend SDK.
 
-POST {{@HOST}}/api/admin/sites
+@MY_JWT_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJjbWVlZmcxOWMwMDAwZHIxeTlyanRlcWZjIiwiZW1haWwiOiJ0ZXN0QGV4YW1wbGUuY29tIiwiaWF0IjoxNzU1MzU5MDczLCJleHAiOjE3NTU0NDU0NzN9.R5zDPVcD-3gAW-vbCm32p9ot0tGRIcX_5-Ovqlfv2g8
+
+POST {{HOST}}/api/admin/sites
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{MY_JWT_TOKEN}}
 
 {
   "name": "My New Awesome Site"

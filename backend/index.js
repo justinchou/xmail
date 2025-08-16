@@ -50,14 +50,21 @@ app.post('/auth/register', async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ error: 'Email and password are required.' });
 
-    const hashedPassword = await bcrypt.hash(password, 10);
     try {
+        const hashedPassword = await bcrypt.hash(password, 10);
         const user = await prisma.user.create({
             data: { email, password: hashedPassword },
         });
         res.status(201).json({ id: user.id, email: user.email });
     } catch (e) {
-        res.status(400).json({ error: 'User with this email already exists.' });
+        console.error("Registration Error:", e); // Log the actual error
+        if (e.code === 'P2002') {
+            // Unique constraint violation
+            res.status(400).json({ error: 'User with this email already exists.' });
+        } else {
+            // Other errors (e.g., database connection)
+            res.status(500).json({ error: 'Could not create user.' });
+        }
     }
 });
 
