@@ -1,0 +1,32 @@
+@HOST=http://localhost:3000
+
+### Register a User: First, you create a user account.
+
+POST {{@HOST}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "strongpassword"
+}
+
+### Log In to Get a Token: Next, you log in with your new credentials to get a JSON Web Token (JWT). This token is required for all admin actions.
+### The response will contain a token. You must copy it for the next step.
+
+POST {{@HOST}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "strongpassword"
+}
+
+### Create a Site: Using the token from the login step, you can now create a new site. This will give you the apiKey for your frontend SDK.
+
+POST {{@HOST}}/api/admin/sites
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+{
+  "name": "My New Awesome Site"
+}

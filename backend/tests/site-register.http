@@ -1,0 +1,9 @@
+@HOST=http://localhost:3000
+
+### Register a Site: To register a new site, you can use the internal setup endpoint. This is typically used for initial setup or testing purposes.
+POST {{@HOST}}/internal/setup/site
+Content-Type: application/json
+
+{
+  "name": "My Test Site"
+}

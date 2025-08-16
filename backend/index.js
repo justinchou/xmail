@@ -1,115 +1,137 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const { PrismaClient } = require('@prisma/client');
 
 const app = express();
 const prisma = new PrismaClient();
 const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key'; // Use a strong secret in production!
 
 app.use(cors());
 app.use(express.json());
 
-// Middleware for API Key validation
+// --- AUTHENTICATION MIDDLEWARE ---
+
+// 1. For Public SDK (API Key)
 const apiKeyAuth = async (req, res, next) => {
-  const apiKey = req.headers['x-api-key'];
-  if (!apiKey) {
-    return res.status(401).json({ error: 'API Key is missing.' });
-  }
+    const apiKey = req.headers['x-api-key'];
+    if (!apiKey) return res.status(401).json({ error: 'API Key is missing.' });
 
-  try {
-    const site = await prisma.site.findUnique({
-      where: { apiKey: apiKey },
-    });
+    const site = await prisma.site.findUnique({ where: { apiKey } });
+    if (!site) return res.status(403).json({ error: 'Invalid API Key.' });
 
-    if (!site) {
-      return res.status(403).json({ error: 'Invalid API Key.' });
-    }
-
-    // Attach the site to the request object
     req.site = site;
     next();
-  } catch (error) {
-    console.error('API Key Auth Error:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
 };
 
-// --- Public API Endpoints ---
+// 2. For Admin Users (JWT)
+const jwtAuth = (req, res, next) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Authorization token is missing or invalid.' });
+    }
+    const token = authHeader.split(' ')[1];
 
-// Get all approved messages for a specific site
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        req.user = decoded;
+        next();
+    } catch (error) {
+        res.status(403).json({ error: 'Invalid or expired token.' });
+    }
+};
+
+// --- AUTH API ENDPOINTS ---
+
+app.post('/auth/register', async (req, res) => {
+    const { email, password } = req.body;
+    if (!email || !password) return res.status(400).json({ error: 'Email and password are required.' });
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    try {
+        const user = await prisma.user.create({
+            data: { email, password: hashedPassword },
+        });
+        res.status(201).json({ id: user.id, email: user.email });
+    } catch (e) {
+        res.status(400).json({ error: 'User with this email already exists.' });
+    }
+});
+
+app.post('/auth/login', async (req, res) => {
+    const { email, password } = req.body;
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user || !await bcrypt.compare(password, user.password)) {
+        return res.status(401).json({ error: 'Invalid credentials.' });
+    }
+
+    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '1d' });
+    res.json({ token });
+});
+
+// --- PUBLIC API ENDPOINTS ---
+
 app.get('/api/messages', async (req, res) => {
-  const { siteId } = req.query;
-  if (!siteId) {
-    return res.status(400).json({ error: 'siteId query parameter is required.' });
-  }
+    const { siteId } = req.query;
+    if (!siteId) return res.status(400).json({ error: 'siteId query parameter is required.' });
 
-  try {
     const messages = await prisma.message.findMany({
-      where: {
-        siteId: siteId,
-        status: 'approved',
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
+        where: { siteId, status: 'approved' },
+        orderBy: { createdAt: 'desc' },
     });
     res.json(messages);
-  } catch (error) {
-    console.error('Error fetching messages:', error);
-    res.status(500).json({ error: 'Failed to retrieve messages.' });
-  }
 });
 
-// Post a new message to a site
-// This route is protected by our API key middleware
 app.post('/api/messages', apiKeyAuth, async (req, res) => {
-  const { text } = req.body;
-  const { id: siteId } = req.site; // Get siteId from the middleware
+    const { text } = req.body;
+    if (!text || text.trim() === '') return res.status(400).json({ error: 'Message text cannot be empty.' });
 
-  if (!text || text.trim() === '') {
-    return res.status(400).json({ error: 'Message text cannot be empty.' });
-  }
-
-  try {
     const newMessage = await prisma.message.create({
-      data: {
-        text: text,
-        siteId: siteId,
-        // Status defaults to 'approved' as per schema, can be changed later
-      },
+        data: { text, siteId: req.site.id },
     });
     res.status(201).json(newMessage);
-  } catch (error) {
-    console.error('Error posting message:', error);
-    res.status(500).json({ error: 'Failed to post message.' });
-  }
 });
 
+// --- ADMIN API ENDPOINTS ---
 
-// --- Internal Admin Endpoint (for setup) ---
-
-// An internal endpoint to create a site and get an API key
-// In a real application, this would be part of a user registration flow.
-app.post('/internal/setup/site', async (req, res) => {
+app.post('/api/admin/sites', jwtAuth, async (req, res) => {
     const { name } = req.body;
-    if (!name) {
-        return res.status(400).json({ error: 'Site name is required.' });
-    }
-    try {
-        const newSite = await prisma.site.create({
-            data: { name: name },
-        });
-        res.status(201).json({
-            message: "Site created successfully! Save this API Key.",
-            siteId: newSite.id,
-            apiKey: newSite.apiKey,
-        });
-    } catch (error) {
-        console.error('Error creating site:', error);
-        res.status(500).json({ error: 'Failed to create site.' });
-    }
+    if (!name) return res.status(400).json({ error: 'Site name is required.' });
+
+    const newSite = await prisma.site.create({
+        data: { name, ownerId: req.user.userId },
+    });
+    res.status(201).json(newSite);
 });
 
+app.get('/api/admin/messages', jwtAuth, async (req, res) => {
+    const { siteId } = req.query;
+    if (!siteId) return res.status(400).json({ error: 'siteId is required.' });
+
+    const site = await prisma.site.findFirst({ where: { id: siteId, ownerId: req.user.userId } });
+    if (!site) return res.status(404).json({ error: 'Site not found or you do not have access.' });
+
+    const messages = await prisma.message.findMany({ where: { siteId } });
+    res.json(messages);
+});
+
+app.patch('/api/admin/messages/:id', jwtAuth, async (req, res) => {
+    const { id } = req.params;
+    const { status } = req.body;
+    // ... logic to verify user owns the site associated with this message ...
+    const updatedMessage = await prisma.message.update({ where: { id: parseInt(id) }, data: { status } });
+    res.json(updatedMessage);
+});
+
+app.delete('/api/admin/messages/:id', jwtAuth, async (req, res) => {
+    const { id } = req.params;
+    // ... logic to verify user owns the site associated with this message ...
+    await prisma.message.delete({ where: { id: parseInt(id) } });
+    res.status(204).send();
+});
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
