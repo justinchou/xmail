@@ -24,13 +24,13 @@
 
 - **任务 1.1：项目初始化与数据库建模**
 
-  - [ ] **环境搭建**: 创建 `backend` 和 `frontend` 目录。
-  - [ ] **后端初始化**: 在 `backend` 目录中，执行 `npm init`，并安装 `express`, `cors`, `dotenv`。
-  - [ ] **集成 Prisma**:
-    - [ ] 安装 Prisma CLI: `npm install prisma --save-dev`
-    - [ ] 初始化 Prisma: `npx prisma init --datasource-provider postgresql`
-    - [ ] 在 `backend/.env` 文件中配置 `DATABASE_URL`。
-  - [ ] **数据模型定义**: 在 `prisma/schema.prisma` 文件中定义数据模型。
+  - [x] **环境搭建**: 创建 `backend` 和 `frontend` 目录。
+  - [x] **后端初始化**: 在 `backend` 目录中，执行 `npm init`，并安装 `express`, `cors`, `dotenv`。
+  - [x] **集成 Prisma**:
+    - [x] 安装 Prisma CLI: `npm install prisma --save-dev`
+    - [x] 初始化 Prisma: `npx prisma init --datasource-provider postgresql`
+    - [x] 在 `backend/.env` 文件中配置 `DATABASE_URL`。
+  - [x] **数据模型定义**: 在 `prisma/schema.prisma` 文件中定义数据模型。
 
     ```prisma
     model Site {
@@ -51,28 +51,28 @@
     }
     ```
 
-  - [ ] **数据库迁移**: 运行 `npx prisma migrate dev --name init` 创建数据库表。
-  - [ ] **安装 Prisma Client**: `npm install @prisma/client`。
+  - [x] **数据库迁移**: 运行 `npx prisma migrate dev --name init` 创建数据库表。
+  - [x] **安装 Prisma Client**: `npm install @prisma/client`。
 
-- **任务 1.2：核心 API 开发**
+- [x] **任务 1.2：核心 API 开发**
 
-  - [ ] **编写 API Key 验证中间件**: 创建一个 Express 中间件，用于从请求头 (`X-API-KEY`) 获取 `apiKey` 并验证其有效性。
-  - [ ] **实现 `POST /api/messages`**:
+  - [x] **编写 API Key 验证中间件**: 创建一个 Express 中间件，用于从请求头 (`X-API-KEY`) 获取 `apiKey` 并验证其有效性。
+  - [x] **实现 `POST /api/messages`**:
     - 接收 `text` 内容。
     - 通过中间件验证 `apiKey` 并获取对应的 `siteId`。
     - 使用 Prisma Client 将新留言写入数据库。
-  - [ ] **实现 `GET /api/messages`**:
+  - [x] **实现 `GET /api/messages`**:
     - 通过 URL 参数接收 `siteId`。
     - 从数据库中查询该 `siteId` 下所有状态为 `approved` 的留言。
     - 实现简单的分页功能 (e.g., `?page=1&limit=20`)。
 
-- **任务 1.3：前端嵌入式 JS SDK**
-  - [ ] **创建 `sdk.js`**: 编写一个独立的 JS 文件。
-  - [ ] **实现 `init` 函数**: SDK 需暴露一个全局 `init` 函数，接收 `siteId` 和 `selector` (挂载点) 作为参数。
-  - [ ] **动态渲染 UI**: `init` 函数负责在 `selector` 内动态创建留言表单和留言列表的 HTML 结构。
-  - [ ] **功能实现**:
-    - 调用 `GET /api/messages` 获取并展示留言列表。
-    - 监听表单提交事件，调用 `POST /api/messages` 发送新留言，并在成功后刷新列表。
+- [x] **任务 1.3：前端嵌入式 JS SDK**
+  - [x] **创建 `sdk.js`**: 编写一个独立的 JS 文件。
+  - [x] **实现 `init` 函数**: SDK 需暴露一个全局 `init` 函数，接收 `siteId` 和 `selector` (挂载点) 作为参数。
+  - [x] **动态渲染 UI**: `init` 函数负责在 `selector` 内动态创建留言表单和留言列表的 HTML 结构。
+  - [x] **功能实现**:
+    - [x] 调用 `GET /api/messages` 获取并展示留言列表。
+    - [x] 监听表单提交事件，调用 `POST /api/messages` 发送新留言，并在成功后刷新列表。
 
 ---
 
@@ -80,27 +80,27 @@
 
 **目标：为网站主提供管理能力，并加固系统以防滥用。**
 
-- **任务 2.1：管理后台 (网站主)**
+- [x] **任务 2.1：管理后台 (网站主)**
 
-  - [ ] **技术选型**: 为管理后台选择一个前端框架 (如 React)。
-  - [ ] **用户认证**:
-    - 为网站主创建用户体系 (可复用 `Site` 模型或新建 `User` 模型)。
-    - 实现基于邮箱/密码的登录注册 API，使用 JWT 进行会话管理。
-  - [ ] **留言管理**:
-    - 创建 API 端点，允许已登录的网站主管理其名下的留言 (获取列表、审核、删除)。
-    - 在管理后台前端页面上，实现留言的展示、审核 (通过/屏蔽)、删除等操作。
+  - [x] **技术选型**: 为管理后台选择一个前端框架 (如 React)。
+  - [x] **用户认证**:
+    - [x] 为网站主创建用户体系 (可复用 `Site` 模型或新建 `User` 模型)。
+    - [x] 实现基于邮箱/密码的登录注册 API，使用 JWT 进行会话管理。
+  - [x] **留言管理**:
+    - [x] 创建 API 端点，允许已登录的网站主管理其名下的留言 (获取列表、审核、删除)。
+    - [x] 在管理后台前端页面上，实现留言的展示、审核 (通过/屏蔽)、删除等操作。
 
-- **任务 2.2：反垃圾与安全**
-  - [ ] **速率限制**:
-    - 安装 Redis: `npm install redis`。
-    - 编写中间件，使用 Redis 记录每个 IP 在单位时间内的请求次数，超出则拒绝服务。
-  - [ ] **验证码集成**:
-    - 选择一种验证码服务 (如 Google reCAPTCHA)。
-    - 在前端 SDK 的提交表单中集成验证码。
-    - 在后端 `POST /api/messages` 接口中，增加对验证码 `token` 的校验逻辑。
-  - [ ] **敏感词过滤**:
-    - 安装一个敏感词库 (如 `bad-words`)。
-    - 在创建留言时对 `text` 内容进行过滤，匹配成功则标记为 `pending` 等待审核。
+- [x] **任务 2.2：反垃圾与安全**
+  - [x] **速率限制**:
+    - [x] 安装 Redis: `npm install redis`。
+    - [x] 编写中间件，使用 Redis 记录每个 IP 在单位时间内的请求次数，超出则拒绝服务。
+  - [x] **验证码集成**:
+    - [x] 选择一种验证码服务 (如 Google reCAPTCHA)。
+    - [x] 在前端 SDK 的提交表单中集成验证码。
+    - [x] 在后端 `POST /api/messages` 接口中，增加对验证码 `token` 的校验逻辑。
+  - [x] **敏感词过滤**:
+    - [x] 安装一个敏感词库 (如 `bad-words`)。
+    - [x] 在创建留言时对 `text` 内容进行过滤，匹配成功则标记为 `pending` 等待审核。
 
 ---
 
