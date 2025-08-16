@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments Service Test Page</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        .comments-container { border: 1px solid #ccc; padding: 1em; max-width: 600px; }
+        .comment { border-bottom: 1px solid #eee; padding: 0.5em 0; }
+        .comment:last-child { border-bottom: none; }
+        textarea { width: 100%; box-sizing: border-box; margin-bottom: 0.5em; }
+        button { padding: 0.5em 1em; }
+    </style>
+</head>
+<body>
+    <h1>Test Website</h1>
+    <p>This is a test page for the comments service.</p>
+
+    <div id="xmail-comments"></div>
+
+    <script src="sdk.js"></script>
+    <script>
+        // Example of how a user would embed the script
+        XmailComments.init({
+            selector: '#xmail-comments',
+            siteId: 'test-site' // Example siteId
+        });
+    </script>
+</body>
+</html>
