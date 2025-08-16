@@ -41,13 +41,13 @@
     <script src="sdk.js"></script>
     <script>
       // Example of how a user would embed the script
-      // IMPORTANT: Replace with your actual siteId and apiKey
+      // IMPORTANT: Replace with your actual siteId, apiKey, and recaptchaSiteKey
       XmailComments.init({
+        apiBase: "http://localhost:3000/api", // New: API base URL
         selector: "#xmail-comments",
-        // siteId: 'YOUR_SITE_ID', // <-- REPLACE
-        // apiKey: 'YOUR_API_KEY'  // <-- REPLACE
-        siteId: "cmeee10xj0000dr097ol0mcfk",
-        apiKey: "cmeee10xj0001dr09lxqb0z95",
+        siteId: "YOUR_SITE_ID", // <-- REPLACE
+        apiKey: "YOUR_API_KEY", // <-- REPLACE
+        recaptchaSiteKey: "YOUR_RECAPTCHA_SITE_KEY", // <-- REPLACE (e.g., from Google reCAPTCHA v3)
       });
     </script>
   </body>

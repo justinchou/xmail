@@ -8,6 +8,7 @@ This document provides step-by-step instructions on how to run and test the Mini
 - Node.js (v16 or higher)
 - `curl` for testing API endpoints
 - A code editor to modify the HTML file
+- Google reCAPTCHA v3 Site Key and Secret Key (optional, but recommended for anti-spam)
 
 ## Step-by-Step Testing Instructions
 
@@ -23,10 +24,23 @@ First, we need to start the database (PostgreSQL and Redis) and the backend API 
 
    This will start a PostgreSQL database and a Redis instance in the background.
 
-2. **Start the API Server**: In the same terminal, start the Node.js server.
+2. **Configure reCAPTCHA (Optional but Recommended)**:
+
+   - Go to the [Google reCAPTCHA Admin Console](https://www.google.com/recaptcha/admin).
+   - Register a new site (choose **reCAPTCHA v3**).
+   - Copy the **Secret Key**.
+   - Open `backend/.env` and replace `YOUR_RECAPTCHA_SECRET_KEY` with your actual Secret Key.
+
+   ```txt
+   RECAPTCHA_SECRET_KEY=your_actual_secret_key_here
+   ```
+
+   **Remember to restart your backend server after updating this file.**
+
+3. **Start the API Server**: In the same terminal, start the Node.js server.
 
    ```bash
-   node backend/index.js &
+   yarn start:backend &
    ```
 
    You should see a message like `Server is running on http://localhost:3000`. The `&` runs the process in the background.
@@ -59,7 +73,10 @@ Now, you need to tell the frontend test page which site to connect to.
 
 2. **Find the `XmailComments.init` script** at the bottom of the file.
 
-3. **Replace the placeholder values** `YOUR_SITE_ID` and `YOUR_API_KEY` with the `siteId` and `apiKey` you copied from Step 2.
+3. **Replace the placeholder values** `YOUR_SITE_ID`, `YOUR_API_KEY`, and `YOUR_RECAPTCHA_SITE_KEY` with the values you obtained.
+
+   - `siteId` and `apiKey` are from Step 2.
+   - `recaptchaSiteKey` is your **Site Key** from Google reCAPTCHA (from Step 1.2).
 
    ```javascript
    // Before
@@ -67,39 +84,55 @@ Now, you need to tell the frontend test page which site to connect to.
      selector: "#xmail-comments",
      siteId: "YOUR_SITE_ID", // <-- REPLACE
      apiKey: "YOUR_API_KEY", // <-- REPLACE
+     recaptchaSiteKey: "YOUR_RECAPTCHA_SITE_KEY", // <-- REPLACE (e.g., from Google reCAPTCHA v3)
    });
 
    // After (Example)
    XmailComments.init({
+     apiBase: "http://localhost:3000/api", // New: API base URL
      selector: "#xmail-comments",
      siteId: "clv3...some_unique_id...t72",
      apiKey: "clv3...another_unique_id...p73",
+     recaptchaSiteKey: "6Le...your_site_key...c", // Example reCAPTCHA Site Key
    });
    ```
 
-### Step 4: Run the Frontend Server
+### Step 4: Run the Frontend Servers
 
-To view the `index.html` page correctly in your browser, you need to serve it from a simple web server.
+To view the application correctly in your browser, you need to serve both the Admin Frontend and the Frontend Test Page.
 
-1. **Start the Server**: In your terminal (from the project root), run the following command:
+1. **Start the Admin Frontend**: In a **new terminal** (from the project root), run:
+
+   ```bash
+   PORT=3001 yarn start:admin
+   ```
+
+   This will start the Admin Frontend development server on `http://localhost:3001`.
+
+2. **Start the Frontend Test Server**: In **another new terminal** (from the project root), run:
 
    ```bash
    python3 -m http.server -d frontend 8000
    ```
 
-   This starts a web server for the `frontend` directory on port 8000.
+   This starts a web server for the `frontend` directory on `http://localhost:8000`.
 
 ### Step 5: Test the Application
 
 You're all set!
 
-1. **Open your web browser** and navigate to:
+1. **Open your web browser** and navigate to the Admin Frontend:
+   [http://localhost:3001](http://localhost:3001)
+
+   - Register and log in.
+   - Create a new site and copy its `siteId` and `apiKey`.
+
+2. **Open a new tab** and navigate to the Frontend Test Page:
    [http://localhost:8000](http://localhost:8000)
 
-2. You should see the "Test Website" page with a "Leave a Comment" section.
+   - Ensure you've updated `frontend/index.html` with the `siteId`, `apiKey`, and `recaptchaSiteKey` from Step 3.
+   - Write a comment in the text area and click "Submit".
 
-3. **Write a comment** in the text area and click "Submit".
-
-4. Your comment should appear in the list below, timestamped and saved to your PostgreSQL database.
+3. **Verify in Admin Frontend**: Go back to `http://localhost:3001`, select your site, and you should see the new comment. Try changing its status or deleting it.
 
 You have successfully tested the complete end-to-end flow of the MVP!

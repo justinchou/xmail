@@ -1,16 +1,18 @@
 // Xmail Comments SDK
 const XmailComments = {
     config: {
-        apiBase: 'http://localhost:3000/api',
         siteId: null,
         apiKey: null,
         selector: null,
+        recaptchaSiteKey: null,
     },
 
     init: function(options) {
+        this.config.apiBase = options.apiBase || 'http://localhost:3000/api'; // New: Get from options or default
         this.config.siteId = options.siteId;
         this.config.apiKey = options.apiKey;
         this.config.selector = options.selector;
+        this.config.recaptchaSiteKey = options.recaptchaSiteKey;
 
         if (!this.config.siteId || !this.config.apiKey || !this.config.selector) {
             console.error("XmailComments: siteId, apiKey, and selector are required.");
@@ -22,9 +24,27 @@ const XmailComments = {
             this.renderUI(container);
             this.addEventListeners();
             this.fetchComments();
+
+            if (this.config.recaptchaSiteKey) {
+                this.loadRecaptchaScript();
+            }
         } else {
             console.error(`XmailComments: Element with selector '${this.config.selector}' not found.`);
         }
+    },
+
+    loadRecaptchaScript: function() {
+        const script = document.createElement('script');
+        script.src = `https://www.google.com/recaptcha/api.js?render=${this.config.recaptchaSiteKey}`;
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+
+        script.onload = () => {
+            grecaptcha.ready(() => {
+                // reCAPTCHA is ready
+            });
+        };
     },
 
     renderUI: function(container) {
@@ -36,6 +56,7 @@ const XmailComments = {
                 <div class="xmail-comment-form">
                     <textarea id="xmail-comment-input" placeholder="Write your comment..."></textarea>
                     <button id="xmail-submit-comment">Submit</button>
+                    ${this.config.recaptchaSiteKey ? '<div id="recaptcha-badge" class="grecaptcha-badge" data-sitekey="' + this.config.recaptchaSiteKey + '" data-size="invisible"></div>' : ''}
                 </div>
             </div>
         `;
@@ -55,7 +76,7 @@ const XmailComments = {
             }
             const messages = await response.json();
             const commentsList = document.getElementById('xmail-comments-list');
-            commentsList.innerHTML = ''; // Clear old comments
+            commentsList.innerHTML = '';
 
             if (messages.length === 0) {
                 commentsList.innerHTML = '<p>No comments yet. Be the first!</p>';
@@ -79,6 +100,17 @@ const XmailComments = {
         const text = input.value.trim();
         if (!text) return;
 
+        let recaptchaToken = null;
+        if (this.config.recaptchaSiteKey) {
+            try {
+                recaptchaToken = await grecaptcha.execute(this.config.recaptchaSiteKey, { action: 'submit_comment' });
+            } catch (error) {
+                console.error('reCAPTCHA execution failed:', error);
+                alert('reCAPTCHA verification failed. Please try again.');
+                return;
+            }
+        }
+
         try {
             const response = await fetch(`${this.config.apiBase}/messages`, {
                 method: 'POST',
@@ -86,7 +118,7 @@ const XmailComments = {
                     'Content-Type': 'application/json',
                     'X-API-KEY': this.config.apiKey,
                 },
-                body: JSON.stringify({ text: text }),
+                body: JSON.stringify({ text: text, recaptchaToken: recaptchaToken }),
             });
 
             if (!response.ok) {
@@ -95,7 +127,7 @@ const XmailComments = {
             }
 
             input.value = '';
-            this.fetchComments(); // Refresh comments list
+            this.fetchComments();
         } catch (error) {
             console.error('Error posting comment:', error);
             alert(`Error: ${error.message}`);
