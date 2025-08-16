@@ -1,19 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Comments Service Test Page</title>
     <style>
-        body { font-family: sans-serif; margin: 2em; }
-        .comments-container { border: 1px solid #ccc; padding: 1em; max-width: 600px; }
-        .comment { border-bottom: 1px solid #eee; padding: 0.5em 0; }
-        .comment:last-child { border-bottom: none; }
-        textarea { width: 100%; box-sizing: border-box; margin-bottom: 0.5em; }
-        button { padding: 0.5em 1em; }
+      body {
+        font-family: sans-serif;
+        margin: 2em;
+      }
+      .xmail-comments-container {
+        border: 1px solid #ccc;
+        padding: 1em;
+        max-width: 600px;
+      }
+      .xmail-comment {
+        border-bottom: 1px solid #eee;
+        padding: 0.5em 0;
+      }
+      .xmail-comment:last-child {
+        border-bottom: none;
+      }
+      .xmail-comment-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 0.5em;
+        min-height: 60px;
+      }
+      .xmail-comment-form button {
+        padding: 0.5em 1em;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <h1>Test Website</h1>
     <p>This is a test page for the comments service.</p>
 
@@ -21,11 +40,15 @@
 
     <script src="sdk.js"></script>
     <script>
-        // Example of how a user would embed the script
-        XmailComments.init({
-            selector: '#xmail-comments',
-            siteId: 'test-site' // Example siteId
-        });
+      // Example of how a user would embed the script
+      // IMPORTANT: Replace with your actual siteId and apiKey
+      XmailComments.init({
+        selector: "#xmail-comments",
+        // siteId: 'YOUR_SITE_ID', // <-- REPLACE
+        // apiKey: 'YOUR_API_KEY'  // <-- REPLACE
+        siteId: "cmeee10xj0000dr097ol0mcfk",
+        apiKey: "cmeee10xj0001dr09lxqb0z95",
+      });
     </script>
-</body>
+  </body>
 </html>
