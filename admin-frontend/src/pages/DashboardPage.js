@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { createSite, getUserSites } from '../services/api';
-import MessagesPage from './MessagesPage'; // Import MessagesPage
+import React, { useState, useEffect } from "react";
+import { createSite, getUserSites } from "../services/api";
+import MessagesPage from "./MessagesPage"; // Import MessagesPage
 
 function DashboardPage() {
   const [sites, setSites] = useState([]);
-  const [newSiteName, setNewSiteName] = useState('');
+  const [newSiteName, setNewSiteName] = useState("");
   const [selectedSiteId, setSelectedSiteId] = useState(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0); // New state for refresh trigger
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     fetchSites();
@@ -15,12 +16,12 @@ function DashboardPage() {
 
   const fetchSites = async () => {
     setLoading(true);
-    setError('');
+    setError("");
     try {
       const response = await getUserSites();
       setSites(response.data);
     } catch (err) {
-      setError('Failed to fetch sites.');
+      setError("Failed to fetch sites.");
       console.error(err);
     } finally {
       setLoading(false);
@@ -29,21 +30,26 @@ function DashboardPage() {
 
   const handleCreateSite = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     try {
       await createSite(newSiteName);
-      setNewSiteName('');
+      setNewSiteName("");
       fetchSites(); // Refresh sites list
     } catch (err) {
-      setError('Failed to create site.');
+      setError("Failed to create site.");
       console.error(err);
     }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    window.location.href = '/';
+    localStorage.removeItem("token");
+    window.location.href = "/";
   };
+
+  // DEBUG LOG: Log selectedSiteId whenever it changes
+  useEffect(() => {
+    console.log("DashboardPage: selectedSiteId changed to", selectedSiteId);
+  }, [selectedSiteId]);
 
   if (loading) return <div>Loading dashboard...</div>;
   if (error) return <div>Error: {error}</div>;
@@ -51,7 +57,9 @@ function DashboardPage() {
   return (
     <div>
       <h2>Dashboard</h2>
-      <button onClick={handleLogout} style={{ float: 'right' }}>Logout</button>
+      <button onClick={handleLogout} style={{ float: "right" }}>
+        Logout
+      </button>
       <p>Welcome to your dashboard!</p>
 
       <h3>Your Sites</h3>
@@ -62,7 +70,19 @@ function DashboardPage() {
           {sites.map((site) => (
             <li key={site.id}>
               {site.name} (ID: {site.id}) (API Key: {site.apiKey})
-              <button onClick={() => setSelectedSiteId(site.id)} style={{ marginLeft: '10px' }}>View Messages</button>
+              <button
+                onClick={() => {
+                  console.log(
+                    "DashboardPage: View Messages button clicked for site ID:",
+                    site.id
+                  ); // DEBUG LOG
+                  setSelectedSiteId(site.id);
+                  setRefreshTrigger((prev) => prev + 1); // Increment trigger
+                }}
+                style={{ marginLeft: "10px" }}
+              >
+                View Messages
+              </button>
             </li>
           ))}
         </ul>
@@ -82,7 +102,13 @@ function DashboardPage() {
 
       <hr />
 
-      {selectedSiteId && <MessagesPage siteId={selectedSiteId} />}
+      {selectedSiteId && (
+        <MessagesPage
+          key={selectedSiteId}
+          siteId={selectedSiteId}
+          refreshTrigger={refreshTrigger}
+        />
+      )}
     </div>
   );
 }

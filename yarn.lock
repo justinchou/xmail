@@ -4142,33 +4142,17 @@ __metadata:
   dependencies:
     "@prisma/client": ^6.14.0
     axios: ^1.11.0
-    bad-words: ^4.0.0
     bcryptjs: ^3.0.2
     cors: ^2.8.5
     dotenv: ^17.2.1
     express: ^5.1.0
     ioredis: ^5.7.0
     jsonwebtoken: ^9.0.2
+    obscenity: ^0.4.4
     pg: ^8.16.3
     prisma: ^6.14.0
   languageName: unknown
   linkType: soft
-
-"bad-words@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "bad-words@npm:4.0.0"
-  dependencies:
-    badwords-list: ^2.0.1-4
-  checksum: 16e5325f67d1207f06b43e9949b1ab911681a97ad766434daeb6aa296058cad2df70969f78b1cea85c115bb0c18d7d7a1bcd2985384a9eee848ad2d38979d239
-  languageName: node
-  linkType: hard
-
-"badwords-list@npm:^2.0.1-4":
-  version: 2.0.1-4
-  resolution: "badwords-list@npm:2.0.1-4"
-  checksum: c2af7325c49ff547b44855dab0876cf3a8690cdbb053f2ea91575f9d60e7faf00b933fe901e8d8da278d62fc20397d27d447285a39473f2742f78cfaac4fb0d7
-  languageName: node
-  linkType: hard
 
 "balanced-match@npm:^1.0.0":
   version: 1.0.2
@@ -10014,6 +9998,13 @@ __metadata:
     define-properties: ^1.2.1
     es-object-atoms: ^1.0.0
   checksum: f9b9a2a125ccf8ded29414d7c056ae0d187b833ee74919821fc60d7e216626db220d9cb3cf33f965c84aaaa96133626ca13b80f3c158b673976dc8cfcfcd26bb
+  languageName: node
+  linkType: hard
+
+"obscenity@npm:^0.4.4":
+  version: 0.4.4
+  resolution: "obscenity@npm:0.4.4"
+  checksum: f21b8c96695ca37310c1995eb3ef45d62bcc6937fdc1abd5724bf1f5bafffe19aef948d99a9af08871530412b2e28ef7898f985cf5c67aaecd9f4fd10d078c21
   languageName: node
   linkType: hard
 

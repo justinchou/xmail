@@ -5,14 +5,14 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { PrismaClient } = require('@prisma/client');
 const Redis = require('ioredis');
-const Filter = require('bad-words');
 const axios = require('axios'); // Import axios for HTTP requests
 
 const app = express();
 const prisma = new PrismaClient();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key';
-const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY; // New: reCAPTCHA secret key
+const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
+const ENABLE_RECAPTCHA = process.env.ENABLE_RECAPTCHA === 'true'; // New: reCAPTCHA toggle
 
 // Initialize Redis client
 const redis = new Redis({
@@ -21,7 +21,14 @@ const redis = new Redis({
 });
 
 // Initialize profanity filter
-const filter = new Filter();
+let matcher; // Declare globally for obscenity
+(async () => { // Async IIFE to handle dynamic import
+    const { RegExpMatcher, englishDataset, englishRecommendedTransformers } = await import('obscenity');
+    matcher = new RegExpMatcher({
+        ...englishDataset.build(),
+        ...englishRecommendedTransformers,
+    });
+})();
 
 app.use(cors());
 app.use(express.json());
@@ -47,7 +54,8 @@ const rateLimitMiddleware = async (req, res, next) => {
 
 // Profanity Filter Middleware
 const profanityFilterMiddleware = (req, res, next) => {
-    if (req.body.text && filter.isProfane(req.body.text)) {
+    // Matcher instance is guaranteed to be initialized before app.listen
+    if (req.body.text && matcher.hasMatch(req.body.text)) {
         req.body.hasProfanity = true;
     }
     next();
@@ -55,11 +63,17 @@ const profanityFilterMiddleware = (req, res, next) => {
 
 // reCAPTCHA Verification Middleware
 const recaptchaVerifyMiddleware = async (req, res, next) => {
+    // New: Check if reCAPTCHA is enabled
+    if (!ENABLE_RECAPTCHA) {
+        console.log('reCAPTCHA is disabled. Skipping verification.');
+        return next();
+    }
+
     const { recaptchaToken } = req.body;
 
     if (!RECAPTCHA_SECRET_KEY) {
-        console.warn('RECAPTCHA_SECRET_KEY is not set. Skipping reCAPTCHA verification.');
-        return next(); // Skip verification if key is not set (for development)
+        console.warn('RECAPTCHA_SECRET_KEY is not set. reCAPTCHA is enabled but cannot verify.');
+        return res.status(500).json({ error: 'reCAPTCHA is enabled but not configured.' });
     }
 
     if (!recaptchaToken) {
@@ -182,6 +196,18 @@ app.post('/api/admin/sites', jwtAuth, async (req, res) => {
         data: { name, ownerId: req.user.userId },
     });
     res.status(201).json(newSite);
+});
+
+app.get('/api/admin/sites', jwtAuth, async (req, res) => {
+    try {
+        const sites = await prisma.site.findMany({
+            where: { ownerId: req.user.userId },
+        });
+        res.json(sites);
+    } catch (error) {
+        console.error('Error fetching user sites:', error);
+        res.status(500).json({ error: 'Failed to fetch user sites.' });
+    }
 });
 
 app.get('/api/admin/messages', jwtAuth, async (req, res) => {
