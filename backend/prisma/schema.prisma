@@ -37,4 +37,5 @@ model Message {
   siteId    String
   status    String    @default("approved") // pending, approved, rejected
   createdAt DateTime  @default(now())
+  metadata  Json?    // New: Optional multi-dimensional data as JSON
 }

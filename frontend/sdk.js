@@ -55,7 +55,11 @@ const XmailComments = {
                 <div id="xmail-comments-list" class="xmail-comments-list"></div>
                 <hr>
                 <div class="xmail-comment-form">
-                    <textarea id="xmail-comment-input" placeholder="Write your comment..."></textarea>
+                    <input type="email" id="xmail-email-input" placeholder="Your Email (optional)">
+                    <input type="tel" id="xmail-phone-input" placeholder="Your Phone (optional)">
+                    <input type="text" id="xmail-address-input" placeholder="Your Address (optional)">
+                    <textarea id="xmail-comment-input" placeholder="Write your message..."></textarea>
+                    <textarea id="xmail-metadata-input" placeholder="Custom Data (JSON, optional)" rows="4"></textarea>
                     <button id="xmail-submit-comment">Submit</button>
                     ${(this.config.enableRecaptcha && this.config.recaptchaSiteKey) ? '<div id="recaptcha-badge" class="grecaptcha-badge" data-sitekey="' + this.config.recaptchaSiteKey + '" data-size="invisible"></div>' : ''}
                 </div>
@@ -65,7 +69,42 @@ const XmailComments = {
 
     addEventListeners: function() {
         document.getElementById('xmail-submit-comment').addEventListener('click', () => {
-            this.postComment();
+            const textInput = document.getElementById('xmail-comment-input');
+            const emailInput = document.getElementById('xmail-email-input');
+            const phoneInput = document.getElementById('xmail-phone-input');
+            const addressInput = document.getElementById('xmail-address-input');
+            const metadataInput = document.getElementById('xmail-metadata-input');
+
+            const commentData = {
+                text: textInput.value,
+            };
+
+            if (emailInput && emailInput.value.trim()) {
+                commentData.email = emailInput.value.trim();
+            }
+            if (phoneInput && phoneInput.value.trim()) {
+                commentData.phone = phoneInput.value.trim();
+            }
+            if (addressInput && addressInput.value.trim()) {
+                commentData.address = addressInput.value.trim();
+            }
+            if (metadataInput && metadataInput.value.trim()) {
+                try {
+                    commentData.customMetadata = JSON.parse(metadataInput.value.trim());
+                } catch (e) {
+                    alert('Invalid JSON in Custom Data field. Please enter valid JSON.');
+                    console.error('Invalid JSON in metadata input:', e);
+                    return; // Stop submission if JSON is invalid
+                }
+            }
+
+            this.postComment(commentData);
+
+            // Clear optional fields after submission
+            if (emailInput) emailInput.value = '';
+            if (phoneInput) phoneInput.value = '';
+            if (addressInput) addressInput.value = '';
+            if (metadataInput) metadataInput.value = '';
         });
     },
 
@@ -101,9 +140,8 @@ const XmailComments = {
         }
     },
 
-    postComment: async function() {
-        const input = document.getElementById('xmail-comment-input');
-        const text = input.value.trim();
+    postComment: async function(commentData) { // Accept commentData object
+        const text = commentData.text ? commentData.text.trim() : '';
         if (!text) return;
 
         let recaptchaToken = null;
@@ -117,6 +155,14 @@ const XmailComments = {
             }
         }
 
+        // Construct metadata object
+        const metadata = {};
+        for (const key in commentData) {
+            if (key !== 'text') { // Exclude 'text' from metadata
+                metadata[key] = commentData[key];
+            }
+        }
+
         try {
             const response = await fetch(`${this.config.apiBase}/messages`, {
                 method: 'POST',
@@ -124,7 +170,11 @@ const XmailComments = {
                     'Content-Type': 'application/json',
                     'X-API-KEY': this.config.apiKey,
                 },
-                body: JSON.stringify({ text: text, recaptchaToken: recaptchaToken }),
+                body: JSON.stringify({
+                    text: text,
+                    recaptchaToken: recaptchaToken,
+                    metadata: Object.keys(metadata).length > 0 ? metadata : undefined, // Include metadata if not empty
+                }),
             });
 
             if (!response.ok) {
@@ -132,7 +182,11 @@ const XmailComments = {
                 throw new Error(errorData.error || 'Failed to post comment.');
             }
 
-            input.value = '';
+            // Clear input only if it's the default UI
+            const input = document.getElementById('xmail-comment-input');
+            if (input) {
+                input.value = '';
+            }
             this.fetchComments();
         } catch (error) {
             console.error('Error posting comment:', error);

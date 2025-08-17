@@ -107,6 +107,14 @@ function MessagesPage({ siteId, refreshTrigger }) {
                 <strong>Created At:</strong>{" "}
                 {new Date(message.createdAt).toLocaleString()}
               </p>
+              {message.metadata && (
+                <p>
+                  <strong>Metadata:</strong>{" "}
+                  <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                    {JSON.stringify(message.metadata, null, 2)}
+                  </pre>
+                </p>
+              )}
               <div>
                 {message.status !== "approved" && (
                   <button
