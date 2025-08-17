@@ -1,21 +1,33 @@
 version: '3.8'
+
 services:
-  postgres:
-    image: postgres:15
-    container_name: xmail-postgres
+  backend:
+    build:
+      context: .
+      dockerfile: ./backend/Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend/.env # Load environment variables from backend/.env
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - .:/app # Mount the host directory to the container for development (optional, remove for production)
+      - /app/backend/node_modules # Exclude node_modules from host mount to prevent conflicts
+
+  db:
+    image: postgres:13-alpine
     restart: always
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: xmaildb
+    env_file:
+      - ./backend/.env # Load environment variables from backend/.env
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql/data
 
   redis:
-    image: redis:7
-    container_name: xmail-redis
+    image: redis:6-alpine
     restart: always
     ports:
       - "6379:6379"
@@ -23,5 +35,5 @@ services:
       - redis_data:/data
 
 volumes:
-  postgres_data:
+  db_data:
   redis_data:

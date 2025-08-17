@@ -110,10 +110,10 @@
 
 - **任务 3.1：通知功能**
 
-  - [ ] **邮件通知**:
+  - [x] **邮件通知**:
     - 集成一个邮件服务库 (如 `Nodemailer`)。
     - 当有新留言时，可配置异步发送邮件通知网站主。
-  - [ ] **Webhook 通知**:
+  - [x] **Webhook 通知**:
     - 在 `Site` 模型中增加 `webhookUrl` 字段。
     - 当有新留言时，如果 `webhookUrl` 存在，则向该地址发送一个 POST 请求，推送留言内容 (可用于集成 Slack, Telegram 等)。
 
@@ -134,9 +134,9 @@
 
 - **任务 4.1：容器化与部署**
 
-  - [ ] **编写 `Dockerfile`**: 为后端 Node.js 应用编写 Dockerfile。
-  - [ ] **编写 `docker-compose.yml`**: 编排后端服务、PostgreSQL 和 Redis 容器，实现一键启动。
-  - [ ] **编写部署文档**: 提供清晰的自部署 (Self-Hosting) 指南。
+  - [x] **编写 `Dockerfile`**: 为后端 Node.js 应用编写 Dockerfile。
+  - [x] **编写 `docker-compose.yml`**: 编排后端服务、PostgreSQL 和 Redis 容器，实现一键启动。
+  - [x] **编写部署文档**: 提供清晰的自部署 (Self-Hosting) 指南。
 
 - **任务 4.2：差异化功能**
   - [ ] **数据导出**: 在管理后台提供功能，允许网站主将自己的所有留言数据导出为 CSV 或 JSON 文件。
