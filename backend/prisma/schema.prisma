@@ -16,14 +16,18 @@ model User {
 }
 
 model Site {
-  id        String    @id @default(cuid())
-  apiKey    String    @unique @default(cuid())
-  name      String
-  messages  Message[]
-  createdAt DateTime  @default(now())
+  id                     String    @id @default(cuid())
+  apiKey                 String    @unique @default(cuid())
+  name                   String
+  messages               Message[]
+  createdAt              DateTime  @default(now())
 
   owner     User?     @relation(fields: [ownerId], references: [id])
   ownerId   String?
+  enableEmailNotifications Boolean @default(false) // New: Email notification toggle
+  slackWebhookKey        String?   // New: Key for Slack Webhook
+  telegramWebhookKey     String?   // New: Key for Telegram Webhook
+  telegramChatId         String?   // New: Telegram Chat ID for notifications
 }
 
 model Message {

@@ -4148,6 +4148,7 @@ __metadata:
     express: ^5.1.0
     ioredis: ^5.7.0
     jsonwebtoken: ^9.0.2
+    nodemailer: ^7.0.5
     obscenity: ^0.4.4
     pg: ^8.16.3
     prisma: ^6.14.0
@@ -9813,6 +9814,13 @@ __metadata:
   version: 2.0.19
   resolution: "node-releases@npm:2.0.19"
   checksum: 917dbced519f48c6289a44830a0ca6dc944c3ee9243c468ebd8515a41c97c8b2c256edb7f3f750416bc37952cc9608684e6483c7b6c6f39f6bd8d86c52cfe658
+  languageName: node
+  linkType: hard
+
+"nodemailer@npm:^7.0.5":
+  version: 7.0.5
+  resolution: "nodemailer@npm:7.0.5"
+  checksum: 13d986d5cea1d7ce0c1d624c989a711f0b9d040d21063961428287747fe1897ddef78cdefcb7b4428acb09d833c8456b563b933aca1f77f76532a6e8fa994fd4
   languageName: node
   linkType: hard
 

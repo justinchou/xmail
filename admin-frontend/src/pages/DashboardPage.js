@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { createSite, getUserSites } from "../services/api";
 import MessagesPage from "./MessagesPage"; // Import MessagesPage
+import SiteSettingsForm from "../components/SiteSettingsForm"; // Import SiteSettingsForm
 
 function DashboardPage() {
   const [sites, setSites] = useState([]);
@@ -9,6 +10,8 @@ function DashboardPage() {
   const [refreshTrigger, setRefreshTrigger] = useState(0); // New state for refresh trigger
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showSettingsForm, setShowSettingsForm] = useState(false); // New state for settings form visibility
+  const [siteToEdit, setSiteToEdit] = useState(null); // New state to hold the site being edited
 
   useEffect(() => {
     fetchSites();
@@ -46,6 +49,23 @@ function DashboardPage() {
     window.location.href = "/";
   };
 
+  const handleManageSettings = (site) => {
+    setSiteToEdit(site);
+    setShowSettingsForm(true);
+    setSelectedSiteId(null); // Hide messages when settings are shown
+  };
+
+  const handleSettingsUpdated = () => {
+    setShowSettingsForm(false);
+    setSiteToEdit(null);
+    fetchSites(); // Refresh sites to get updated settings
+  };
+
+  const handleCancelSettings = () => {
+    setShowSettingsForm(false);
+    setSiteToEdit(null);
+  };
+
   // DEBUG LOG: Log selectedSiteId whenever it changes
   useEffect(() => {
     console.log("DashboardPage: selectedSiteId changed to", selectedSiteId);
@@ -78,10 +98,17 @@ function DashboardPage() {
                   ); // DEBUG LOG
                   setSelectedSiteId(site.id);
                   setRefreshTrigger((prev) => prev + 1); // Increment trigger
+                  setShowSettingsForm(false); // Hide settings form if messages are viewed
                 }}
                 style={{ marginLeft: "10px" }}
               >
                 View Messages
+              </button>
+              <button
+                onClick={() => handleManageSettings(site)}
+                style={{ marginLeft: "10px" }}
+              >
+                Manage Settings
               </button>
             </li>
           ))}
@@ -102,7 +129,15 @@ function DashboardPage() {
 
       <hr />
 
-      {selectedSiteId && (
+      {showSettingsForm && siteToEdit && (
+        <SiteSettingsForm
+          site={siteToEdit}
+          onSettingsUpdated={handleSettingsUpdated}
+          onCancel={handleCancelSettings}
+        />
+      )}
+
+      {selectedSiteId && !showSettingsForm && (
         <MessagesPage
           key={selectedSiteId}
           siteId={selectedSiteId}
