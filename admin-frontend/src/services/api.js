@@ -38,5 +38,3 @@ export const deleteMessage = (messageId) => {
 
 export const getUserSites = () => apiClient.get('/api/admin/sites');
 export const updateSite = (siteId, data) => apiClient.patch(`/api/admin/sites/${siteId}`, data); // New function
-
-// Add other admin API calls here...
