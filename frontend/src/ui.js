@@ -53,8 +53,9 @@ export class XmailWidget {
       }
 
       try {
+        // The service now includes visitorId automatically
         await this.service.postMessage({ text: textInput.value, metadata });
-        this.showToast('Comment submitted successfully!', 'success');
+        this.showToast('Comment submitted successfully! It will appear after approval.', 'success');
         // Clear all inputs on success
         textInput.value = '';
         emailInput.value = '';
@@ -65,7 +66,6 @@ export class XmailWidget {
       } catch (error) {
         console.error('Error posting comment:', error);
         this.showToast(`Error: ${error.message}`, 'error');
-        // On error, we do not clear the inputs
       }
     });
   }
@@ -73,15 +73,36 @@ export class XmailWidget {
   async refreshComments() {
     const commentsList = this.container.querySelector('#xmail-comments-list');
     try {
-      const messages = await this.service.getMessages();
+      // Fetch both public and private messages in parallel
+      const [publicMessages, privateMessages] = await Promise.all([
+        this.service.getPublicMessages(),
+        this.service.getPrivateMessages(),
+      ]);
+
+      // Merge and de-duplicate messages
+      const allMessages = new Map();
+      publicMessages.forEach(msg => allMessages.set(msg.id, msg));
+      privateMessages.forEach(msg => allMessages.set(msg.id, msg)); // Overwrites public with private if ID is the same
+
+      const uniqueMessages = Array.from(allMessages.values());
+      uniqueMessages.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); // Sort by newest first
+
       commentsList.innerHTML = '';
-      if (messages.length === 0) {
+      if (uniqueMessages.length === 0) {
         commentsList.innerHTML = '<p>No comments yet. Be the first!</p>';
       } else {
-        messages.forEach(msg => {
+        uniqueMessages.forEach(msg => {
           const commentDiv = document.createElement('div');
           commentDiv.className = 'xmail-comment';
-          commentDiv.textContent = `${new Date(msg.createdAt).toLocaleString()}: ${msg.text}`;
+          
+          let statusIndicator = '';
+          if (msg.status === 'PENDING') {
+            statusIndicator = '<span>(Pending approval)</span>';
+          } else if (msg.status === 'REJECTED') {
+            statusIndicator = '<span>(Rejected)</span>';
+          }
+
+          commentDiv.innerHTML = `${new Date(msg.createdAt).toLocaleString()}: ${msg.text} ${statusIndicator}`;
           commentsList.appendChild(commentDiv);
         });
       }
@@ -131,6 +152,12 @@ export class XmailWidget {
       .xmail-toast-fade-out {
         opacity: 0;
         top: -50px;
+      }
+      .xmail-comment span {
+        font-style: italic;
+        color: #888;
+        font-size: 0.9em;
+        margin-left: 8px;
       }
     `;
     document.head.appendChild(style);

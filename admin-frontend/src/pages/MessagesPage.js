@@ -5,52 +5,59 @@ import {
   deleteMessage,
 } from "../services/api";
 
+// A simple component to render a colored status badge
+const StatusBadge = ({ status }) => {
+  const style = {
+    padding: '4px 8px',
+    borderRadius: '12px',
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: '12px',
+    textTransform: 'uppercase',
+  };
+
+  let backgroundColor;
+  switch (status) {
+    case 'APPROVED':
+      backgroundColor = '#28a745'; // Green
+      break;
+    case 'REJECTED':
+      backgroundColor = '#dc3545'; // Red
+      break;
+    case 'PENDING':
+    default:
+      backgroundColor = '#ffc107'; // Yellow
+      style.color = 'black';
+      break;
+  }
+
+  return <span style={{ ...style, backgroundColor }}>{status}</span>;
+};
+
 function MessagesPage({ siteId, refreshTrigger }) {
-  // Accept refreshTrigger prop
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // DEBUG LOG: Log siteId prop when component renders
-  console.log(
-    "MessagesPage: Rendered with siteId:",
-    siteId,
-    "refreshTrigger:",
-    refreshTrigger
-  ); // Updated log
-
   const fetchMessages = useCallback(async () => {
+    if (!siteId) return;
     setLoading(true);
     setError("");
-    console.log(
-      "MessagesPage: fetchMessages called for siteId:",
-      siteId,
-      "refreshTrigger:",
-      refreshTrigger
-    ); // Updated log
     try {
       const response = await getAdminMessages(siteId);
-      console.log("MessagesPage: API response data:", response.data); // DEBUG LOG
       setMessages(response.data);
     } catch (err) {
       setError("Failed to fetch messages.");
-      console.error("MessagesPage: Error fetching messages:", err); // DEBUG LOG
-    } finally {
+      console.error("MessagesPage: Error fetching messages:", err);
+    }
+    finally {
       setLoading(false);
     }
-  }, [siteId, refreshTrigger]); // Added refreshTrigger as dependency for useCallback
+  }, [siteId]);
 
   useEffect(() => {
-    console.log(
-      "MessagesPage: useEffect triggered. siteId:",
-      siteId,
-      "refreshTrigger:",
-      refreshTrigger
-    ); // Updated log
-    if (siteId) {
-      fetchMessages();
-    }
-  }, [siteId, fetchMessages, refreshTrigger]); // Added refreshTrigger to useEffect dependencies
+    fetchMessages();
+  }, [siteId, fetchMessages, refreshTrigger]);
 
   const handleStatusChange = async (messageId, newStatus) => {
     try {
@@ -58,7 +65,6 @@ function MessagesPage({ siteId, refreshTrigger }) {
       fetchMessages(); // Refresh messages
     } catch (err) {
       setError("Failed to update message status.");
-      console.error("MessagesPage: Error updating status:", err); // DEBUG LOG
     }
   };
 
@@ -69,14 +75,13 @@ function MessagesPage({ siteId, refreshTrigger }) {
         fetchMessages(); // Refresh messages
       } catch (err) {
         setError("Failed to delete message.");
-        console.error("MessagesPage: Error deleting message:", err); // DEBUG LOG
       }
     }
   };
 
+  if (!siteId) return <div>Please select a site to view messages.</div>;
   if (loading) return <div>Loading messages...</div>;
   if (error) return <div>Error: {error}</div>;
-  if (!siteId) return <div>Please select a site to view messages.</div>;
 
   return (
     <div>
@@ -84,58 +89,57 @@ function MessagesPage({ siteId, refreshTrigger }) {
       {messages.length === 0 ? (
         <p>No messages found for this site.</p>
       ) : (
-        <ul>
+        <ul style={{ listStyle: 'none', padding: 0 }}>
           {messages.map((message) => (
             <li
               key={message.id}
               style={{
                 border: "1px solid #eee",
-                padding: "10px",
+                padding: "15px",
                 marginBottom: "10px",
+                borderRadius: "5px",
               }}
             >
               <p>
-                <strong>ID:</strong> {message.id}
+                <strong>Status:</strong> <StatusBadge status={message.status} />
               </p>
               <p>
                 <strong>Text:</strong> {message.text}
-              </p>
-              <p>
-                <strong>Status:</strong> {message.status}
               </p>
               <p>
                 <strong>Created At:</strong>{" "}
                 {new Date(message.createdAt).toLocaleString()}
               </p>
               {message.metadata && (
-                <p>
+                <div>
                   <strong>Metadata:</strong>{" "}
-                  <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                  <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', background: '#f4f4f4', padding: '10px', borderRadius: '5px' }}>
                     {JSON.stringify(message.metadata, null, 2)}
                   </pre>
-                </p>
+                </div>
               )}
-              <div>
-                {message.status !== "approved" && (
-                  <button
-                    onClick={() => handleStatusChange(message.id, "approved")}
-                  >
-                    Approve
-                  </button>
-                )}
-                {message.status !== "rejected" && (
-                  <button
-                    onClick={() => handleStatusChange(message.id, "rejected")}
-                    style={{ marginLeft: "5px" }}
-                  >
-                    Reject
-                  </button>
+              <div style={{ marginTop: '10px' }}>
+                {message.status === "PENDING" && (
+                  <>
+                    <button
+                      onClick={() => handleStatusChange(message.id, "APPROVED")}
+                      style={{ background: '#28a745', color: 'white' }}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => handleStatusChange(message.id, "REJECTED")}
+                      style={{ marginLeft: "5px", background: '#ffc107', color: 'black' }}
+                    >
+                      Reject
+                    </button>
+                  </>
                 )}
                 <button
                   onClick={() => handleDelete(message.id)}
                   style={{
-                    marginLeft: "5px",
-                    background: "red",
+                    marginLeft: "10px",
+                    background: "#dc3545",
                     color: "white",
                   }}
                 >

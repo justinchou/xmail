@@ -10,8 +10,10 @@ services:
     env_file:
       - ./backend/.env # Load environment variables from backend/.env
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   admin-frontend:
     build:
@@ -27,6 +29,11 @@ services:
   db:
     image: postgres:13-alpine
     restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     env_file:
       - ./backend/.env # Load environment variables from backend/.env
     ports:
@@ -37,6 +44,11 @@ services:
   redis:
     image: redis:6-alpine
     restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     ports:
       - "6379:6379"
     volumes:
@@ -45,3 +57,4 @@ services:
 volumes:
   db_data:
   redis_data:
+

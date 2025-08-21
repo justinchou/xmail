@@ -6,6 +6,7 @@ import SiteSettingsForm from "../components/SiteSettingsForm"; // Import SiteSet
 function DashboardPage() {
   const [sites, setSites] = useState([]);
   const [newSiteName, setNewSiteName] = useState("");
+  const [newSiteDomain, setNewSiteDomain] = useState(""); // New state for site domain
   const [selectedSiteId, setSelectedSiteId] = useState(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0); // New state for refresh trigger
   const [loading, setLoading] = useState(true);
@@ -35,8 +36,9 @@ function DashboardPage() {
     e.preventDefault();
     setError("");
     try {
-      await createSite(newSiteName);
+      await createSite(newSiteName, newSiteDomain);
       setNewSiteName("");
+      setNewSiteDomain(""); // Clear the domain input
       fetchSites(); // Refresh sites list
     } catch (err) {
       setError("Failed to create site.");
@@ -124,7 +126,15 @@ function DashboardPage() {
           onChange={(e) => setNewSiteName(e.target.value)}
           required
         />
-        <button type="submit">Create Site</button>
+        <input
+          type="text"
+          placeholder="Site Domain (e.g., example.com)"
+          value={newSiteDomain}
+          onChange={(e) => setNewSiteDomain(e.target.value)}
+          required
+          style={{ marginLeft: "10px" }}
+        />
+        <button type="submit" style={{ marginLeft: "10px" }}>Create Site</button>
       </form>
 
       <hr />

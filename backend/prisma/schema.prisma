@@ -20,6 +20,7 @@ model Site {
   id                     String    @id @default(cuid())
   apiKey                 String    @unique @default(cuid())
   name                   String
+  domain                 String @unique
   messages               Message[]
   createdAt              DateTime  @default(now())
 
@@ -32,11 +33,20 @@ model Site {
 }
 
 model Message {
-  id        Int       @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   text      String
-  site      Site      @relation(fields: [siteId], references: [id])
+  site      Site     @relation(fields: [siteId], references: [id])
   siteId    String
-  status    String    @default("approved") // pending, approved, rejected
-  createdAt DateTime  @default(now())
-  metadata  Json?    // New: Optional multi-dimensional data as JSON
+  status    MessageStatus @default(PENDING)
+  visitorId String?
+  createdAt DateTime @default(now())
+  metadata  Json?
+
+  @@index([visitorId])
+}
+
+enum MessageStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }

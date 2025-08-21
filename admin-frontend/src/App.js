@@ -18,7 +18,8 @@ function App() {
     <Router>
       <div className="App">
         <Routes>
-          <Route path="/" element={isAuthenticated() ? <Navigate to="/dashboard" /> : <LoginPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<Navigate to="/login" />} />
           <Route
             path="/dashboard"
             element={
