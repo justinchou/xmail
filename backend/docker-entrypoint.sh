@@ -5,10 +5,11 @@ set -e
 
 echo "Applying database migrations..."
 # 使用 yarn workspace 在 backend 工作区内执行 prisma 命令
-yarn workspace backend exec prisma migrate deploy
+yarn workspace backend prisma migrate deploy
 
 echo "Seeding database..."
-yarn workspace backend exec prisma db seed
+# 运行定义在 backend/package.json 中的 "seed" 脚本
+yarn workspace backend run seed
 
 # 执行传递给此脚本的命令 (即 Dockerfile 中的 CMD)
 echo "Starting the application..."

@@ -17,8 +17,8 @@ RUN yarn install --frozen-lockfile
 
 RUN npx prisma generate
 
-# Copy the rest of the application code
-COPY . .
+# Copy the backend's source code
+COPY backend/ .
 
 # Build the backend application (if there's a build step, e.g., TypeScript compilation)
 # Assuming no build step for now, as it's direct Node.js
@@ -26,8 +26,8 @@ COPY . .
 # RUN yarn workspace backend build
 
 # Copy and grant execution rights to the entrypoint script
-# COPY backend/docker-entrypoint.sh /app/backend/docker-entrypoint.sh
-# RUN chmod +x /app/backend/docker-entrypoint.sh
+COPY backend/docker-entrypoint.sh /app/backend/docker-entrypoint.sh
+RUN chmod +x /app/backend/docker-entrypoint.sh
 
 # Expose the port the app runs on
 EXPOSE 3000

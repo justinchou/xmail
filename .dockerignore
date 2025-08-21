@@ -1,0 +1,24 @@
+# Git
+.git
+.gitignore
+
+# Docker
+.dockerignore
+docker-compose.yml
+Dockerfile
+backend/Dockerfile
+admin-frontend/Dockerfile
+
+# Node.js
+node_modules
+*/node_modules
+yarn-error.log
+npm-debug.log
+
+# Env files - DO NOT include secrets in the image
+.env
+*/**/.env
+
+# OS / Editor specific
+.DS_Store
+.vscode

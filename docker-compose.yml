@@ -12,12 +12,6 @@ services:
     depends_on:
       - db
       - redis
-    volumes:
-      # Mount the host directory to the container for development (optional, remove for production)
-      - .:/app
-      # Exclude node_modules from host mount to prevent conflicts
-      - /app/.yarn
-      - /app/backend/node_modules
 
   admin-frontend:
     build:
@@ -29,11 +23,6 @@ services:
       - ./admin-frontend/.env # Load environment variables from admin-frontend/.env
     depends_on:
       - backend
-    volumes:
-      # Mount the host directory to the container for development (optional, remove for production)
-      - .:/app
-      - /app/.yarn
-      - /app/admin-frontend/node_modules
 
   db:
     image: postgres:13-alpine

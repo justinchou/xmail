@@ -14,8 +14,8 @@ COPY admin-frontend/package.json ./
 # Since it's a workspace, install all workspaces first, then build the admin-frontend
 RUN yarn install --frozen-lockfile
 
-# Copy the rest of the application code
-COPY . .
+# Copy the admin-frontend's source code
+COPY admin-frontend/ .
 
 # Build the admin-frontend application (if there's a build step, e.g., TypeScript compilation)
 # Assuming no build step for now, as it's direct Node.js
