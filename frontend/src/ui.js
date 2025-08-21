@@ -8,6 +8,7 @@ export class XmailWidget {
       throw new Error(`Element with selector '${selector}' not found.`);
     }
     this.service = service;
+    this._injectStyles();
   }
 
   render() {
@@ -46,18 +47,25 @@ export class XmailWidget {
         try {
           metadata.custom = JSON.parse(metadataInput.value.trim());
         } catch (e) {
-          alert('Invalid JSON in Custom Data field.');
+          this.showToast('Invalid JSON in Custom Data field.', 'error');
           return;
         }
       }
 
       try {
         await this.service.postMessage({ text: textInput.value, metadata });
-        textInput.value = ''; // Clear main input
+        this.showToast('Comment submitted successfully!', 'success');
+        // Clear all inputs on success
+        textInput.value = '';
+        emailInput.value = '';
+        phoneInput.value = '';
+        addressInput.value = '';
+        metadataInput.value = '';
         this.refreshComments();
       } catch (error) {
         console.error('Error posting comment:', error);
-        alert(`Error: ${error.message}`);
+        this.showToast(`Error: ${error.message}`, 'error');
+        // On error, we do not clear the inputs
       }
     });
   }
@@ -81,5 +89,50 @@ export class XmailWidget {
       console.error('Error fetching comments:', error);
       commentsList.innerHTML = '<p>Could not load comments.</p>';
     }
+  }
+
+  showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `xmail-toast xmail-toast-${type}`;
+    toast.textContent = message;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('xmail-toast-fade-out');
+      setTimeout(() => {
+        toast.remove();
+      }, 500);
+    }, 3000);
+  }
+
+  _injectStyles() {
+    const style = document.createElement('style');
+    style.textContent = `
+      .xmail-toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 5px;
+        color: #fff;
+        font-family: sans-serif;
+        z-index: 9999;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        opacity: 1;
+        transition: opacity 0.5s, top 0.5s;
+      }
+      .xmail-toast-success {
+        background-color: #28a745;
+      }
+      .xmail-toast-error {
+        background-color: #dc3545;
+      }
+      .xmail-toast-fade-out {
+        opacity: 0;
+        top: -50px;
+      }
+    `;
+    document.head.appendChild(style);
   }
 }
