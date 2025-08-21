@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   backend:
@@ -13,8 +13,27 @@ services:
       - db
       - redis
     volumes:
-      - .:/app # Mount the host directory to the container for development (optional, remove for production)
-      - /app/backend/node_modules # Exclude node_modules from host mount to prevent conflicts
+      # Mount the host directory to the container for development (optional, remove for production)
+      - .:/app
+      # Exclude node_modules from host mount to prevent conflicts
+      - /app/.yarn
+      - /app/backend/node_modules
+
+  admin-frontend:
+    build:
+      context: .
+      dockerfile: ./admin-frontend/Dockerfile
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./admin-frontend/.env # Load environment variables from admin-frontend/.env
+    depends_on:
+      - backend
+    volumes:
+      # Mount the host directory to the container for development (optional, remove for production)
+      - .:/app
+      - /app/.yarn
+      - /app/admin-frontend/node_modules
 
   db:
     image: postgres:13-alpine
