@@ -4,7 +4,7 @@ XMAIL 是一个开源的消息代理平台. 它允许你从任何网站接收消
 
 管理员可以通过后台面板管理站点配置, 查看所有接收到的消息.
 
-✨ 功能
+## ✨ 功能
 
 - **网站集成**: 提供轻量级 JavaScript SDK, 可轻松集成到任何现有网站.
 - **多渠道通知**: 支持将消息转发到 Slack 和 Telegram.
@@ -14,7 +14,7 @@ XMAIL 是一个开源的消息代理平台. 它允许你从任何网站接收消
 
 ---
 
-🚀 技术栈
+## 🚀 技术栈
 
 - **后端**: Node.js, Express.js, Prisma (ORM)
 - **前端 (管理后台)**: React
@@ -24,7 +24,8 @@ XMAIL 是一个开源的消息代理平台. 它允许你从任何网站接收消
 
 ---
 
-🏗️ 项目架构
+## 🏗️ 项目架构
+
 本项目是一个 Monorepo, 包含三个核心部分:
 
 1. `backend/`: Node.js API 服务器.
@@ -39,17 +40,18 @@ XMAIL 是一个开源的消息代理平台. 它允许你从任何网站接收消
 
 ---
 
-🔧 本地开发
+## 🔧 本地开发
+
 你可以通过 Docker Compose 在本地轻松启动整个项目.
 
-**1. 克隆项目**
+### **1. 克隆项目**
 
 ```bash
 git clone <your-repository-url>
 cd xmail
 ```
 
-**2. 配置环境变量**
+### **2. 配置环境变量**
 
 `backend` 服务需要一些环境变量. 你可以从示例文件开始.
 
@@ -71,7 +73,7 @@ ADMIN_EMAIL="admin@example.com"
 ADMIN_PASSWORD="your_admin_password"
 ```
 
-**3. 安装依赖并启动**
+### **3. 安装依赖并启动**
 
 项目使用 Yarn Workspaces. 根目录下的 `package.json` 包含启动整个项目的脚本.
 
@@ -84,14 +86,15 @@ yarn install
 docker-compose up --build
 ```
 
-**4. 访问服务**
+### **4. 访问服务**
 
-- **管理后台**: [http://localhost:3000](http://localhost:3000)
-- **后端 API**: [http://localhost:8000](http://localhost:8000)
+- **管理后台**: [http://localhost:3001](http://localhost:3001)
+- **后端 API**: [http://localhost:3000](http://localhost:3000)
+- **模拟界面**: [http://localhost:8000](http://localhost:8000)
 
 ---
 
-📖 使用方法
+## 📖 使用方法
 
 1. **登录后台**: 使用你在 `.env` 文件中配置的 `ADMIN_EMAIL` 和 `ADMIN_PASSWORD` 登录管理后台.
 2. **创建站点**: 在后台中, 创建一个新的站点并获取其唯一的 `siteId`.
@@ -100,5 +103,6 @@ docker-compose up --build
 
 ---
 
-部署
+## 部署
+
 关于如何将此项目部署到生产环境, 请参考 `DEPLOYMENT.md` 文件中的详细说明.
